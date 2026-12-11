@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>UAP core test</title></head>
+  <body>
+    <pre id="out">RUNNING</pre>
+    <script src="../core.js"></script>
+    <script>
+      (function () {
+        var results = [];
+        function check(name, cond) { results.push((cond ? 'PASS' : 'FAIL') + ' ' + name); }
+        var C = window.UAPCore;
+        check('core loaded', !!C);
+
+        // prompt-field (Claude/DeepSeek shape)
+        var obj1 = { prompt: 'hello there' };
+        var r1 = C.transformPromptFieldBody(obj1);
+        check('prompt-field changed', r1.changed === true);
+        check('prompt-field prepends', obj1.prompt.indexOf(C.MARKER) === 0);
+        var r1b = C.transformPromptFieldBody(obj1);
+        check('prompt-field dedupe', r1b.changed === false);
+
+        // ChatGPT shape
+        var obj2 = { parent_message_id: null, messages: [
+          { author: { role: 'user' }, content: { content_type: 'text', parts: ['hi'] } }
+        ], action: 'next' };
+        var r2 = C.transformChatGptBody(obj2);
+        check('chatgpt changed', r2.changed === true);
+        check('chatgpt prepends part0', obj2.messages[0].content.parts[0].indexOf(C.MARKER) === 0);
+
+        var obj3 = { messages: [
+          { author: { role: 'user' }, content: { parts: ['hi'] } },
+          { author: { role: 'assistant' }, content: { parts: ['yo'] } }
+        ]};
+        check('chatgpt skips follow-up', C.transformChatGptBody(obj3).changed === false);
+
+        // Google folif
+        var url = 'https://www.google.com/async/folif?q=best+laptop&udm=50';
+        var out = C.transformGoogleFolif(url);
+        var q = new URL(out).searchParams.get('q');
+        check('folif keeps user query first', q.indexOf('best laptop') === 0);
+        check('folif appends prompt once', q.indexOf(C.MARKER) !== -1);
+        check('folif dedupe', C.transformGoogleFolif(out) === out);
+        check('folif ignores other paths', C.transformGoogleFolif('https://www.google.com/search?q=x') === 'https://www.google.com/search?q=x');
+
+        // Once-only guard: first folif transformed, follow-ups untouched.
+        var once1 = C.transformGoogleFolifOnce('https://www.google.com/async/folif?q=first+question');
+        check('folifOnce transforms first', new URL(once1).searchParams.get('q').indexOf(C.MARKER) !== -1);
+        var followUp = 'https://www.google.com/async/folif?q=follow+up+question';
+        check('folifOnce leaves follow-up untouched', C.transformGoogleFolifOnce(followUp) === followUp);
+
+        // classify
+        check('classify chatgpt', C.classify('chatgpt.com', '/backend-api/conversation') === 'chatgpt');
+        check('classify claude', C.classify('claude.ai', '/api/organizations/abc/chat_conversations/xyz/completion') === 'prompt-field');
+        check('classify deepseek', C.classify('chat.deepseek.com', '/api/v0/chat/completion') === 'prompt-field');
+        check('classify google', C.classify('www.google.com', '/async/folif') === 'google-folif');
+        check('classify unknown null', C.classify('example.com', '/api/chat') === null);
+
+        // JSON string round trip
+        var s = C.transformJsonString(JSON.stringify({ prompt: 'ask me' }), 'prompt-field');
+        check('json roundtrip', !!s && JSON.parse(s).prompt.indexOf(C.MARKER) === 0);
+
+        document.getElementById('out').textContent = results.join('\n');
+      })();
+    </script>
+  </body>
+</html>

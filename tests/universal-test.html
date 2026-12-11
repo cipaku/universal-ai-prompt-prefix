@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>UAP universal test</title></head>
+  <body>
+    <pre id="out">RUNNING</pre>
+
+    <!-- A: plausible AI chat (textarea + Send button) -->
+    <form id="aiForm" class="chat-box">
+      <textarea id="aiBox" placeholder="Ask anything" rows="3">salut</textarea>
+      <button type="submit" aria-label="Send">Send</button>
+    </form>
+
+    <!-- B: Google-style search box (must be excluded) -->
+    <form id="searchForm">
+      <textarea id="searchBox" name="q" placeholder="Search" rows="1">ceva</textarea>
+      <button type="submit" aria-label="Search">Search</button>
+    </form>
+
+    <!-- C: password form (must be excluded) -->
+    <form id="passForm">
+      <input type="password" name="password" />
+      <textarea id="passBox" placeholder="Message" rows="2">secret text</textarea>
+      <button type="submit">Send</button>
+    </form>
+
+    <!-- D: contenteditable AI composer -->
+    <div class="chat-composer">
+      <div id="ceBox" contenteditable="true" role="textbox" aria-label="Message ChatGPT" style="min-height:40px">hello</div>
+      <button type="button" data-testid="send-button" aria-label="Send">Send</button>
+    </div>
+
+    <script>
+      // Minimal chrome.* stub so content.js can run outside the extension.
+      window.chrome = {
+        storage: {
+          local: {
+            get: function (defaults, cb) {
+              var out = {};
+              Object.keys(defaults || {}).forEach(function (k) { out[k] = defaults[k]; });
+              if (cb) cb(out);
+            },
+            set: function (obj, cb) { if (cb) cb(); },
+          },
+          onChanged: { addListener: function () {} },
+        },
+        runtime: { sendMessage: function () {} },
+      };
+    </script>
+    <script src="../content.js"></script>
+    <script>
+      setTimeout(function () {
+        var results = [];
+        function check(name, cond) { results.push((cond ? 'PASS' : 'FAIL') + ' ' + name); }
+        var api = window.__UAP_UNIVERSAL_TEST__;
+        check('universal api exposed', !!api);
+        var promptStart = 'Keep all replies short';
+
+        var aiBox = document.getElementById('aiBox');
+        var searchBox = document.getElementById('searchBox');
+        var passBox = document.getElementById('passBox');
+        var ceBox = document.getElementById('ceBox');
+
+        check('detects AI textarea', api.isAIChatInput(aiBox) === true);
+        check('rejects search box', api.isAIChatInput(searchBox) === false);
+        check('rejects password form', api.isAIChatInput(passBox) === false);
+        check('detects contenteditable composer', api.isAIChatInput(ceBox) === true);
+
+        // Enter-capture path on the AI textarea
+        aiBox.focus();
+        aiBox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        check('Enter prepends prompt (textarea)', aiBox.value.indexOf(promptStart) === 0);
+        check('Enter keeps user text', aiBox.value.indexOf('salut') !== -1);
+
+        // Second Enter must not duplicate (prompt already present)
+        aiBox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        check('no double prepend on second Enter', aiBox.value.indexOf(promptStart) === aiBox.value.lastIndexOf(promptStart));
+
+        // Search + password boxes stay untouched even via Enter
+        searchBox.focus();
+        searchBox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        check('search box untouched', searchBox.value === 'ceva');
+        passBox.focus();
+        passBox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        check('password form untouched', passBox.value === 'secret text');
+
+        // contenteditable prepend
+        ceBox.focus();
+        ceBox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        check('Enter prepends prompt (contenteditable)', (ceBox.innerText || '').indexOf(promptStart) === 0);
+
+        // universal default on
+        check('universal default enabled', api.getConfig().universal === true);
+
+        document.getElementById('out').textContent = results.join('\n');
+      }, 350);
+    </script>
+  </body>
+</html>

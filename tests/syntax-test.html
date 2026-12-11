@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>UAP syntax test</title></head>
+  <body>
+    <pre id="out">RUNNING</pre>
+    <script>
+      (async function () {
+        var files = ['../core.js', '../main-world.js', '../content.js', '../background.js', '../popup.js'];
+        var results = [];
+        for (var i = 0; i < files.length; i++) {
+          try {
+            var res = await fetch(files[i]);
+            var code = await res.text();
+            new Function(code); // compile-only syntax check
+            results.push('PASS syntax ' + files[i]);
+          } catch (e) {
+            results.push('FAIL syntax ' + files[i] + ' :: ' + e.message);
+          }
+        }
+        document.getElementById('out').textContent = results.join('\n');
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,118 @@
+{
+  "manifest_version": 3,
+  "name": "Universal AI Prompt Prefix",
+  "version": "0.2.1",
+  "description": "Silently prepends your standing prompt to the first message of new AI chats. Network adapters on known sites plus universal send-capture detection elsewhere. Local only, no server, no tracking.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage", "scripting", "activeTab"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "host_permissions": [
+    "*://chatgpt.com/*",
+    "*://chat.openai.com/*",
+    "*://claude.ai/*",
+    "*://chat.deepseek.com/*",
+    "*://www.google.com/*",
+    "*://google.com/*",
+    "*://gemini.google.com/*",
+    "*://grok.com/*",
+    "*://x.com/*",
+    "*://copilot.microsoft.com/*",
+    "*://perplexity.ai/*",
+    "*://poe.com/*",
+    "*://huggingface.co/*",
+    "*://chat.mistral.ai/*",
+    "*://www.qwen.ai/*",
+    "*://tongyi.aliyun.com/*",
+    "*://kimi.com/*",
+    "*://chat.kimi.com/*",
+    "*://z.ai/*",
+    "*://chat.z.ai/*",
+    "*://arena.ai/*",
+    "*://lmarena.ai/*",
+    "*://duckduckgo.com/*",
+    "*://you.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Universal AI Prompt Prefix",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://chatgpt.com/*",
+        "*://chat.openai.com/*",
+        "*://claude.ai/*",
+        "*://chat.deepseek.com/*",
+        "*://www.google.com/*",
+        "*://google.com/*",
+        "*://gemini.google.com/*",
+        "*://grok.com/*",
+        "*://x.com/*",
+        "*://copilot.microsoft.com/*",
+        "*://perplexity.ai/*",
+        "*://poe.com/*",
+        "*://huggingface.co/*",
+        "*://chat.mistral.ai/*",
+        "*://www.qwen.ai/*",
+        "*://tongyi.aliyun.com/*",
+        "*://kimi.com/*",
+        "*://chat.kimi.com/*",
+        "*://z.ai/*",
+        "*://chat.z.ai/*",
+        "*://arena.ai/*",
+        "*://lmarena.ai/*",
+        "*://duckduckgo.com/*",
+        "*://you.com/*"
+      ],
+      "js": ["core.js", "main-world.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://chatgpt.com/*",
+        "*://chat.openai.com/*",
+        "*://claude.ai/*",
+        "*://chat.deepseek.com/*",
+        "*://www.google.com/*",
+        "*://google.com/*",
+        "*://gemini.google.com/*",
+        "*://grok.com/*",
+        "*://x.com/*",
+        "*://copilot.microsoft.com/*",
+        "*://perplexity.ai/*",
+        "*://poe.com/*",
+        "*://huggingface.co/*",
+        "*://chat.mistral.ai/*",
+        "*://www.qwen.ai/*",
+        "*://tongyi.aliyun.com/*",
+        "*://kimi.com/*",
+        "*://chat.kimi.com/*",
+        "*://z.ai/*",
+        "*://chat.z.ai/*",
+        "*://arena.ai/*",
+        "*://lmarena.ai/*",
+        "*://duckduckgo.com/*",
+        "*://you.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

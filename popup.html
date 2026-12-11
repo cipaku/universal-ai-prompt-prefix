@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body { font-family: system-ui, sans-serif; width: 340px; margin: 0; padding: 14px; }
+      h1 { font-size: 15px; margin: 0 0 8px; }
+      label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+      textarea, input, select { width: 100%; box-sizing: border-box; }
+      textarea { min-height: 88px; }
+      button { margin-top: 10px; padding: 7px 10px; cursor: pointer; }
+      .row { display: flex; gap: 8px; align-items: end; }
+      .row > * { flex: 1; }
+      .hint { font-size: 11px; color: #555; margin-top: 8px; line-height: 1.4; }
+      #status { font-size: 12px; margin-top: 8px; min-height: 16px; }
+      ul { font-size: 11px; margin: 6px 0 0; padding-left: 16px; max-height: 90px; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Universal AI Prompt Prefix</h1>
+
+    <label for="prompt">Standing prompt</label>
+    <textarea id="prompt"></textarea>
+
+    <label for="mode">Mode</label>
+    <select id="mode">
+      <option value="silent">Silent network + universal send-capture</option>
+      <option value="visible">Visible auto-insert only</option>
+      <option value="off">Off</option>
+    </select>
+
+    <label><input type="checkbox" id="enabled" style="width:auto" /> Enabled</label>
+    <label><input type="checkbox" id="universal" checked style="width:auto" /> Universal send-capture on unknown AI sites (default on)</label>
+
+    <button id="save">Save</button>
+    <div id="status"></div>
+
+    <label for="domain">Add custom AI domain</label>
+    <div class="row">
+      <input id="domain" placeholder="chat.example.com" />
+      <button id="addDomain" style="flex:0 0 auto">Grant + add</button>
+    </div>
+    <ul id="customList"></ul>
+
+    <div class="hint">
+      Silent network adapters: Google AI Mode (/async/folif), ChatGPT, Claude, DeepSeek.
+      Universal send-capture prepends at Enter/Send on unknown AI sites (once per conversation).
+      Search boxes and password forms are excluded. Local storage only. No server.
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
